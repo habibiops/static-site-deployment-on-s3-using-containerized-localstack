@@ -1,0 +1,5 @@
+baseURL = 'https://testwebsite.s3-website.localhost.localstack.cloud:4566'
+languageCode = 'en-us'
+title = 'Real OPs'
+theme = 'mixedpaper'
+pygmentsUseClasses = true

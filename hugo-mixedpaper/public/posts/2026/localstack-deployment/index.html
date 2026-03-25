@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en-us">
+    <head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <title>
+    Localstack Deployment | Real OPs
+  </title>
+
+  
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+
+  
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/modern-normalize@0.6.0/modern-normalize.css"
+  />
+
+  
+  
+  
+  
+  <link rel="stylesheet" href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/style.min.bd2cee8cbd90a87d0e442d03c16f05be6e30184eb160d1d9013e70e07b8490f4.css" integrity="sha256-vSzujL2QqH0ORC0DwW8Fvm4wGE6xYNHZAT5w4HuEkPQ=" />
+
+  
+  
+  
+
+
+</head>
+
+    <body>
+        <header id="header">
+  <div class="header_container">
+    <h1 class="sitetitle">
+      <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/" title="Real OPs">Real OPs</a>
+    </h1>
+    <nav class="navbar">
+      <ul>
+        <li><a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/">Home</a></li>
+        
+        </ul>
+    </nav>
+  </div>
+</header>
+
+        
+<section id="main">
+  <article class="post content">
+    <h2 class="title">Localstack Deployment</h2>
+    <div class="post_content">
+      <h1 id="localstack-deployment">Localstack Deployment</h1>
+<h2 id="overview">Overview</h2>
+<p>Previously, Hugo was setup locally in a docker container and tested on the browser, allowing to experiment smoothly with
+various templates. However, the production environment is different, as the static-site is to be eventually hosted on
+S3.</p>
+<p>The goal is to setup the local environment as closely as possible to the production one. For that, <strong>Localstack</strong> will
+be utilized. The updated setup is now as follows:</p>
+<ul>
+<li>A new container is created that will contain:
+<ul>
+<li>Localstack</li>
+<li>Hugo setup</li>
+</ul>
+</li>
+<li>Configuring an S3 bucket to host the static-site</li>
+<li>Configure Hugo to deploy directly to the S3 bucket</li>
+</ul>
+<h2 id="localstack-container">Localstack Container</h2>
+<p>Localstack already has its own container available and is configured with all the needed tools to utilize the APIs.
+However, the container doesn&rsquo;t have any hugo-related dependencies. Therefore, a new container will be created <strong>from</strong>
+the Localstack and adjusting it to fit our needs.</p>
+<p>The <code>Dockerfile</code> below:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-dockerfile" data-lang="dockerfile"><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span><span style="color:#e6db74"> localstack/localstack</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">RUN</span> apt update -y <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    apt install -y <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    hugo <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    git <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    nano <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    rm -rf /var/cache/apt/*<span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">ENTRYPOINT</span> [<span style="color:#e6db74">&#34;/bin/bash&#34;</span>]<span style="color:#960050;background-color:#1e0010">
+</span></span></span></code></pre></div><p>Build the image:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>podman build . -t localstack-gohugo
+</span></span></code></pre></div><p>Then run the container using the command:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>podman run <span style="color:#ae81ff">\ </span>                      
+</span></span><span style="display:flex;"><span>  -it <span style="color:#ae81ff">\ </span>        
+</span></span><span style="display:flex;"><span>  -p 127.0.0.1:4566:4566 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -p 127.0.0.1:4510-4559:4510-4559 <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  -v ./hugo-mixedpaper:/opt/code/loocalstack/hugo-mixedpaper  
+</span></span><span style="display:flex;"><span>  --name localstack-gohugo localstack-gohugo
+</span></span></code></pre></div><blockquote>
+<p>When using Docker, the parameter <code>-v /var/run/docker.sock:/var/run/docker.sock</code> has to be set.</p>
+</blockquote>
+<p>The container will run in the foreground, as the <code>localstack start</code> command is running, similar to a webserver. To
+access the container, simply open another terminal and use the command:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>podman exec -it localstack-gohugo bash
+</span></span></code></pre></div><h2 id="s3-bucket-setup">S3 Bucket Setup</h2>
+<p>The following main tasks are needed to setup the bucket:</p>
+<ul>
+<li>Bucket creation</li>
+<li>Applying bucket policy</li>
+</ul>
+<p>Bucket creation is fairly straightforward and can be done using the command below:</p>
+<pre tabindex="0"><code class="language-shsell" data-lang="shsell">awslocal s3 mb s3://testwebsite
+</code></pre><p>Afterwards, a policy has to be set on the bucket so that accessing the website is possible. Since the aim of the website
+is to be publicly visible, anyone with an internet connection should be able to access and view the content. Therefore,
+the following bucket policy will be set:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;Version&#34;</span>: <span style="color:#e6db74">&#34;2012-10-17&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;Statement&#34;</span>: [
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Sid&#34;</span>: <span style="color:#e6db74">&#34;PublicReadGetObject&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Effect&#34;</span>: <span style="color:#e6db74">&#34;Allow&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Principal&#34;</span>: <span style="color:#e6db74">&#34;*&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Action&#34;</span>: <span style="color:#e6db74">&#34;s3:GetObject&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;Resource&#34;</span>: <span style="color:#e6db74">&#34;arn:aws:s3:::testwebsite/*&#34;</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>  ]
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>The policy above simply has an <code>Allow</code> effect for all (<code>*</code>) users (<code>Principal</code>) performing the <code>Action</code> of getting an
+object, hence <code>s3:GetObject</code>. Lastly, this policy has to apply to the actual bucket resource,<code>testwebsite</code>.</p>
+<p>Finally, the policy is applied to the bucket by using the following command:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>awslocal s3api put-bucket-policy --bucket testwebsite --policy file://bucket_policy.json
+</span></span></code></pre></div><h2 id="deploying-to-s3">Deploying to S3</h2>
+<p>Below is a brief requirement list for performing the deployment:</p>
+<ul>
+<li>Setup the <code>hugo.toml</code> configuration file</li>
+<li>Build the static site</li>
+<li>Deploy the site to S3</li>
+</ul>
+<h3 id="hugotoml-configuration-file">hugo.toml Configuration File</h3>
+<blockquote>
+<p>The <code>hugo.toml</code> config file is already properly set when building the image, however, this section explains how to set
+the configuration file.</p>
+</blockquote>
+<p>The configuration file is fairly straight forward, only four parameters need to be set and, most importantly, the
+<code>baseURL</code> as it should point to the S3 bucket. On the Localstack, the S3 bucket takes several formats, most common one
+is the virtual hosted-style: <code>http://&lt;BUCKET_NAME&gt;.s3-website.localhost.localstack.cloud:4566</code>. Hence, the configuration
+file looks as follows</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">baseURL</span> = <span style="color:#e6db74">&#39;https://testwebsite.s3-website.localhost.localstack.cloud:4566&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">languageCode</span> = <span style="color:#e6db74">&#39;en-us&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">title</span> = <span style="color:#e6db74">&#39;My Hugo Site&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">theme</span> = <span style="color:#e6db74">&#39;mixedpaper&#39;</span>
+</span></span></code></pre></div><blockquote>
+<p>It&rsquo;s possible to set a section for <code>deployments</code>, however, it doesn&rsquo;t seem to be well integrated with <code>localstack</code>. So
+this will be skippede for the time being.</p>
+</blockquote>
+<blockquote>
+<p>The virtual hosted-style URL might cause issues when trying to access from the browser. On MacOS, this only works in
+Safari, other browsers fail to resolve. The alternative is to use path-style instead, setting
+<code>baseURL = 'http://localhost:4566/&lt;s3-bucket-name&gt;/index.html'</code></p>
+</blockquote>
+<h3 id="building-the-site">Building the Site</h3>
+<p>A single command is needed to build site:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>hugo
+</span></span></code></pre></div><p>That&rsquo;s all what&rsquo;s needed, as <code>hugo</code> would proceed to build the actual site and content, generating a <code>public</code> folder.
+The <code>public</code> folder holds all of the relevant static files such as HTML, CSS, static images etc.</p>
+<p>Once the site has been built and all the content&rsquo;s generated, the index page can be set using the command:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e">#inside of the generated public directory</span>
+</span></span><span style="display:flex;"><span>awslocal s3 website s3://testwebsite/ --index-document index.html
+</span></span></code></pre></div><h3 id="deploying-to-s3-1">Deploying to S3</h3>
+<p>Deploying to S3 means to simply upload the <code>public</code> directory to S3. This can be achieved using the <code>s3 sync</code> command as
+follows:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>awslocal s3 sync ./ s3://testwebsite
+</span></span></code></pre></div><p>The site is now hosted onto the S3 bucket <code>testwebsite</code>. To test that, simply open the browser and paste the base
+URL: <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566">https://testwebsite.s3-website.localhost.localstack.cloud:4566</a>.</p>
+<h2 id="further-automation">Further Automation</h2>
+<p>To reduce the setup, a helper script was implemented and the <code>Dockerfile</code> is adjusted as follows:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-dockerfile" data-lang="dockerfile"><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span><span style="color:#e6db74"> localstack/localstack</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">RUN</span> apt update -y <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    apt install -y  <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    hugo  <span style="color:#f92672">&amp;&amp;</span>  <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    rm -rf /var/cache/apt/*<span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">WORKDIR</span><span style="color:#e6db74"> /opt/code/localstack</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#75715e"># copy S3 bucket policy</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">COPY</span> ./bucket_policy.json ./<span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#75715e"># copy the shell script</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">COPY</span> ./setup.sh ./<span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#75715e"># set the shell script to executable</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">RUN</span> chmod +x ./setup.sh<span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#75715e"># set to the same entrypoint of the original localstack container, otherwise it will fail to run</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">ENTRYPOINT</span> [<span style="color:#e6db74">&#34;docker-entrypoint.sh&#34;</span>]<span style="color:#960050;background-color:#1e0010">
+</span></span></span></code></pre></div><p>The changes are as follow:</p>
+<ul>
+<li>Add the existing site for quick testing</li>
+<li>Copy the bucket policy json file</li>
+<li>Copy the script and adjust the mode to executable</li>
+</ul>
+<p>The rest of the work from creating the bucket to deployment will be handled by the script:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># define variables</span>
+</span></span><span style="display:flex;"><span>BASE_DIR<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;/opt/code/localstack&#34;</span>
+</span></span><span style="display:flex;"><span>SITE_DIR<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$BASE_DIR<span style="color:#e6db74">/hugo-mixedpaper&#34;</span>
+</span></span><span style="display:flex;"><span>BUCKET<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;testwebsite&#34;</span>
+</span></span><span style="display:flex;"><span>POLICY_FILE<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;bucket_policy.json&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># setup the bucket</span>
+</span></span><span style="display:flex;"><span>awslocal s3 mb s3://$BUCKET
+</span></span><span style="display:flex;"><span>awslocal s3api put-bucket-policy --bucket $BUCKET --policy file://$POLICY_FILE
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># build the site</span>
+</span></span><span style="display:flex;"><span>cd $SITE_DIR <span style="color:#f92672">&amp;&amp;</span> hugo
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># deploy to S3</span>
+</span></span><span style="display:flex;"><span>cd <span style="color:#e6db74">&#34;</span>$SITE_DIR<span style="color:#e6db74">/public&#34;</span> <span style="color:#f92672">&amp;&amp;</span> awslocal s3 sync . s3://$BUCKET
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># set the index page</span>
+</span></span><span style="display:flex;"><span>awslocal s3 website s3://testwebsite/ --index-document index.html
+</span></span></code></pre></div><p>Since the script is copied into the container, the only thing left to do is to simply enter the container and execute it
+as such:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>podman exec -it localstack-gohugo
+</span></span><span style="display:flex;"><span>./setup.sh
+</span></span></code></pre></div><p>Then simply access the site from the browser at the
+URL: <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566">https://testwebsite.s3-website.localhost.localstack.cloud:4566</a></p>
+<h2 id="conclusion">Conclusion</h2>
+<p>The setup explored in this post so far is mainly for local development and minimizing the manual work as much as
+possible. In short, we&rsquo;ve managed to:</p>
+<ul>
+<li>Extend Localstack image to integrate Hugo and other dependencies.</li>
+<li>Implement a script to automate the setup inside of Docker, performing:
+<ul>
+<li>S3 creation and configuration.</li>
+<li>Buildling and deploying the site to local S3</li>
+</ul>
+</li>
+</ul>
+<p>For the time being, this might suffice. However, as the proejct moves forward, other options might be explored and be
+more feasible. One such approach is:</p>
+<ul>
+<li>Setting up a CI/CD that will build the site and sync with the S3</li>
+<li>Setting up a <strong>dev</strong> and <strong>prod</strong> buckets with a pipeline for each</li>
+</ul>
+<p>A final note for this post, the built image is fairly big for what it really is. The localstack public image on its own,
+once pulled, is 1.22GB in size. Adding the additional dependencies resulted to a total of 1.8GB.</p>
+<h2 id="references">References</h2>
+<ol>
+<li><a href="https://docs.localstack.cloud/aws/getting-started/installation/#docker">Localstack Docker Installation</a></li>
+<li><a href="https://hub.docker.com/r/localstack/localstack">Localstack Docker Image</a></li>
+<li><a href="https://github.com/localstack/localstack/blob/main/Dockerfile">Localstack Dockerfile</a></li>
+<li><a href="https://docs.localstack.cloud/aws/tutorials/s3-static-website-terraform/">Localstack S3 Static Site</a></li>
+</ol>
+
+    </div>
+    <div class="info post_meta">
+      <time datetime=2025-12-28T11:12:16Z class="date">Sunday, December 28, 2025</time>
+      
+      
+    </div>
+    <div class="clearfix"></div>
+  </article>
+  
+    <div class="other_posts">
+      
+      <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2025/blog-template/" class="prev">Blog Template</a>
+      
+      
+    </div>
+    <aside id="comments">
+</aside>
+
+  
+</section>
+
+        <a id="back_to_top" title="Go To Top" href="#">
+  <span>
+    <svg viewBox="0 0 24 24">
+      <path fill="none" d="M0 0h24v24H0z"></path>
+      <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"></path>
+    </svg>
+  </span>
+</a>
+
+        <footer id="footer">
+  <p>
+    <span>&copy; 2025 <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/" title="Real OPs">Real OPs</a> </span>
+    <span>Built with <a rel="nofollow" target="_blank" href="https://gohugo.io">Hugo</a></span>
+    <span>Theme by <a rel="nofollow" target="_blank" href="https://github.com/wayjam/hugo-theme-mixedpaper">WayJam</a></span>
+  </p>
+
+  <script src="https://testwebsite.s3-website.localhost.localstack.cloud:4566/js/main.min.8d5e5c2aeeb637f3dddaa2680f8169c057c6dca5717ee4188a442ad000362f09.js" integrity="sha256-jV5cKu62N/Pd2qJoD4FpwFfG3KVxfuQYikQq0AA2Lwk=" crossorigin="anonymous" async></script>
+</footer>
+
+        
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    
+    const mermaidBlocks = document.querySelectorAll('pre code.language-mermaid');
+    if (mermaidBlocks.length > 0) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'default',
+        flowchart: {
+          useMaxWidth: true
+        }
+      });
+
+      mermaidBlocks.forEach((block, index) => {
+        const graphDefinition = block.textContent;
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.innerHTML = graphDefinition;
+        block.parentNode.parentNode.replaceChild(div, block.parentNode);
+      });
+
+      mermaid.init();
+    }
+  });
+</script>
+
+    </body>
+</html>

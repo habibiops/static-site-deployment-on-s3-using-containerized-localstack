@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Posts on Real OPs</title>
+    <link>https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/</link>
+    <description>Recent content in Posts on Real OPs</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 28 Dec 2025 11:12:16 +0000</lastBuildDate>
+    <atom:link href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Localstack Deployment</title>
+      <link>https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2026/localstack-deployment/</link>
+      <pubDate>Sun, 28 Dec 2025 11:12:16 +0000</pubDate>
+      <guid>https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2026/localstack-deployment/</guid>
+      <description>Localstack Deployment Overview Previously, Hugo was setup locally in a docker container and tested on the browser, allowing to experiment smoothly with various templates. However, the production environment is different, as the static-site is to be eventually hosted on S3.&#xA;The goal is to setup the local environment as closely as possible to the production one. For that, Localstack will be utilized. The updated setup is now as follows:&#xA;A new container is created that will contain: Localstack Hugo setup Configuring an S3 bucket to host the static-site Configure Hugo to deploy directly to the S3 bucket Localstack Container Localstack already has its own container available and is configured with all the needed tools to utilize the APIs.</description>
+    </item>
+    <item>
+      <title>Blog Template</title>
+      <link>https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2025/blog-template/</link>
+      <pubDate>Thu, 25 Dec 2025 22:27:03 +0000</pubDate>
+      <guid>https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2025/blog-template/</guid>
+      <description>Blog Template Overview This is a template that&amp;rsquo;s to be used for future blog posts. The purpose of this document is to illustrate the overall recommended structure of the posts, with the goal of having a consistent and logical structure over time. This template will also go over the folder structure for storing the blog posts.&#xA;Each post should follow these formatting conventions:&#xA;The post title must be a Header 1 (#) All main sections must be Header 2 (##) Subsections should use Header 3 (###) and below as needed The Overview section should briefly cover:</description>
+    </item>
+    <item>
+      <title>Hugo Overview</title>
+      <link>https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2025/hugo-overview/</link>
+      <pubDate>Thu, 25 Dec 2025 22:26:24 +0000</pubDate>
+      <guid>https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2025/hugo-overview/</guid>
+      <description>Hugo Overview Overview The aim of this document is to provide a clear and practical overview of setting up a Hugo site with an appropriate theme. The following topics will be covered:&#xA;Setup and installation Site creation Site folder structure Content structure Local Deployment Setup and Installation The following tools have other be installed before performing any hugo-related tasks:&#xA;Hugo Git On Alpine, both of the packages can be installed via the apk package manager:</description>
+    </item>
+  </channel>
+</rss>

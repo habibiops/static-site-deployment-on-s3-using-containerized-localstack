@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en-us">
+    <head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <title>
+    Hugo Overview | Real OPs
+  </title>
+
+  
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#ffffff" />
+
+  
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/modern-normalize@0.6.0/modern-normalize.css"
+  />
+
+  
+  
+  
+  
+  <link rel="stylesheet" href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/style.min.bd2cee8cbd90a87d0e442d03c16f05be6e30184eb160d1d9013e70e07b8490f4.css" integrity="sha256-vSzujL2QqH0ORC0DwW8Fvm4wGE6xYNHZAT5w4HuEkPQ=" />
+
+  
+  
+  
+
+
+</head>
+
+    <body>
+        <header id="header">
+  <div class="header_container">
+    <h1 class="sitetitle">
+      <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/" title="Real OPs">Real OPs</a>
+    </h1>
+    <nav class="navbar">
+      <ul>
+        <li><a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/">Home</a></li>
+        
+        </ul>
+    </nav>
+  </div>
+</header>
+
+        
+<section id="main">
+  <article class="post content">
+    <h2 class="title">Hugo Overview</h2>
+    <div class="post_content">
+      <h1 id="hugo-overview">Hugo Overview</h1>
+<h2 id="overview">Overview</h2>
+<p>The aim of this document is to provide a clear and practical overview of setting up a Hugo site with an appropriate
+theme. The following topics will be covered:</p>
+<ul>
+<li>Setup and installation</li>
+<li>Site creation</li>
+<li>Site folder structure</li>
+<li>Content structure</li>
+<li>Local Deployment</li>
+</ul>
+<h2 id="setup-and-installation">Setup and Installation</h2>
+<p>The following tools have other be installed before performing any hugo-related tasks:</p>
+<ul>
+<li><strong>Hugo</strong></li>
+<li><strong>Git</strong></li>
+</ul>
+<p>On Alpine, both of the packages can be installed via the <code>apk</code> package manager:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>doas apk add --no-cache --repository<span style="color:#f92672">=</span>https://dl-cdn.alpinelinux.org/alpine/edge/community hugo
+</span></span><span style="display:flex;"><span>doas apk add git
+</span></span></code></pre></div><p>Once installed, <code>hugo</code> can be used to generate and manage static sites.</p>
+<h2 id="site-creation">Site Creation</h2>
+<p>The site can be created after the prerequisite tools have been installed. An overview of the workflow and steps needed
+is given below:</p>
+<ul>
+<li>Create a new site using <code>hugo new site &lt;name-of-site</code></li>
+<li>Initialize the new site as a git repo using <code>git init</code></li>
+<li>Add a theme for the site by using <code>git submodule add</code></li>
+<li>Edit the <code>hugo.toml</code> config file to set the desired theme</li>
+<li>Start the site using the <code>hugo server</code> command</li>
+</ul>
+<p>These steps would be then translated into the following corresponding commands:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>hugo new site quickstart
+</span></span><span style="display:flex;"><span>cd quickstart
+</span></span><span style="display:flex;"><span>git init
+</span></span><span style="display:flex;"><span>git submodule add https://github.com/theNewDynamic/gohugo-theme-ananke.git themes/ananke
+</span></span><span style="display:flex;"><span>echo <span style="color:#e6db74">&#34;theme = &#39;ananke&#39;&#34;</span> &gt;&gt; hugo.toml
+</span></span><span style="display:flex;"><span>hugo server
+</span></span></code></pre></div><blockquote>
+<p><code>hugo</code> does not ship with a default theme (check the
+corresponding  <a href="https://github.com/gohugoio/hugo/issues/2864">github issue</a>). If a theme is not configured then the
+site
+will appear broken, displaying a  <code>Page not found</code>.</p>
+</blockquote>
+<h3 id="create-a-post">Create a Post</h3>
+<p>The following command can be used to create a new post:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>hugo new content content/posts/blog-template.md
+</span></span></code></pre></div><p>The command above will create a new Markdown file with the name <code>blog-template</code> in the <code>content/posts</code> directory.</p>
+<blockquote>
+<p>The folder structure will be explained in more detail in a later next section.</p>
+</blockquote>
+<p>The generated file will be prepopulated with <strong>front matter</strong>, in TOML format, as such:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">+++</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">date</span> = <span style="color:#e6db74">&#39;2025-12-25T18:59:30Z&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">draft</span> = <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">title</span> = <span style="color:#e6db74">&#39;Blog Template&#39;</span>
+</span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">+++</span>
+</span></span></code></pre></div><blockquote>
+<p>Hugo generates this file based on a predfined archetype, lcoated at <code>archetypes/default.md</code></p>
+</blockquote>
+<p>By default, the <code>draft</code> is set to true, so <code>hugo</code> will <strong>not</strong> publish this page. Once the editing is done, the variable
+<code>draft = true</code> has to be updated and set to <code>draft = false</code> , so that <code>hugo</code> would dispaly the actual post. The command
+below is used to build and deploy the changes:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>hugo
+</span></span></code></pre></div><h2 id="site-folder-structure">Site Folder Structure</h2>
+<p>When a new site is created, Hugo generates a default site-skeleton with mostly empty directories:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>.
+</span></span><span style="display:flex;"><span>├── archetypes
+</span></span><span style="display:flex;"><span>│   └── default.md
+</span></span><span style="display:flex;"><span>├── assets
+</span></span><span style="display:flex;"><span>├── content
+</span></span><span style="display:flex;"><span>├── data
+</span></span><span style="display:flex;"><span>├── hugo.toml
+</span></span><span style="display:flex;"><span>├── i18n
+</span></span><span style="display:flex;"><span>├── layouts
+</span></span><span style="display:flex;"><span>├── static
+</span></span><span style="display:flex;"><span>└── themes
+</span></span></code></pre></div><p>Below is a brief description of the most important and relevant directories:</p>
+<ul>
+<li>
+<p><a href="https://gohugo.io/content-management/data-sources/">archetypes</a>: Defines templates for new content types (posts,
+articles, tutorials etc.)</p>
+</li>
+<li>
+<p><a href="https://gohugo.io/hugo-pipes/introduction/">assets</a>: Contains global resources, which are processed by **hugo pipes
+**, such as images, CSS, JS etc.</p>
+</li>
+<li>
+<p><a href="https://gohugo.io/content-management/organization/">content</a>: Holds all the markdown files and site content. This
+directory defines the structure of the site.</p>
+</li>
+<li>
+<p><a href="https://gohugo.io/content-management/multilingual/">i18n</a>: Contains translation files for multilingual site support.</p>
+</li>
+<li>
+<p><a href="https://gohugo.io/templates/">layouts</a>: Custom templates for pages, menus, error page and other are storaed in this
+directory.</p>
+</li>
+<li>
+<p><strong>static</strong>: Static content, such as a favicon, <strong>robots.txt</strong> or others can be added into this directory.</p>
+</li>
+<li>
+<p><a href="https://gohugo.io/quick-reference/glossary/#theme">themes</a>: Contains the installde themes. Multiple themes can be
+installed, though only one can be actively set and used.</p>
+<blockquote>
+<p>Each theme has its own skeleton structure as well, resembling the actual site structure.</p>
+</blockquote>
+</li>
+<li>
+<p><a href="https://gohugo.io/configuration/introduction/">hugo.toml</a>: This is the main configuration file for the site. Common
+settings include, but are not limited to:</p>
+<ul>
+<li>Theme</li>
+<li>Build output</li>
+<li>Cache</li>
+<li>Security</li>
+</ul>
+</li>
+</ul>
+<h2 id="content-structure">Content Structure</h2>
+<p>Initially, most work will be done in the <code>content</code> directory, with the <code>themes</code> acting as the presentation layer. A
+recommended starting structure is displyed below as such:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>content/
+</span></span><span style="display:flex;"><span>└── posts
+</span></span><span style="display:flex;"><span>    ├── <span style="color:#ae81ff">2025</span>
+</span></span><span style="display:flex;"><span>    │   ├── blog-template
+</span></span><span style="display:flex;"><span>    │   │   ├── image.png
+</span></span><span style="display:flex;"><span>    │   │   └── index.md
+</span></span><span style="display:flex;"><span>    │   └── blog-template-2
+</span></span><span style="display:flex;"><span>    │       ├── image.png
+</span></span><span style="display:flex;"><span>    │       └── index.md
+</span></span><span style="display:flex;"><span>    └── <span style="color:#ae81ff">2026</span>
+</span></span><span style="display:flex;"><span>        └── hugo-overview.md
+</span></span></code></pre></div><p>Hugo supports leaf content (not belonging to a dedicated folder), however, using one folder per post is recommended for
+consistency and grouping any relevant assets (images, code snippets etc.)</p>
+<blockquote>
+<p>Different themes might lend themselves to a different folder structure and/or naming-convention. However, content
+organization is flexible and can be adapted as needed.</p>
+</blockquote>
+<h2 id="local-deployment">Local Deployment</h2>
+<p>The deployment will run inside of a Docker (or Podman) container, so that no dependencies are installed on the host
+machine. Based on the initial instructions from the <a href="#setup-and-installation">Setup and Installation</a> section, the
+following <code>Dockerfile</code> can be used:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-dockerfile" data-lang="dockerfile"><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span><span style="color:#e6db74"> alpine:3.23.2</span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">RUN</span> apk add --no-cache --repository<span style="color:#f92672">=</span>https://dl-cdn.alpinelinux.org/alpine/edge/community hugo <span style="color:#f92672">&amp;&amp;</span>  <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    apk add --no-cache git <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    apk add --no-cache nano <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    rm -rf /var/cache/apk/*<span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">
+</span></span></span><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010"></span><span style="color:#66d9ef">ENTRYPOINT</span> [<span style="color:#e6db74">&#34;sh&#34;</span>]<span style="color:#960050;background-color:#1e0010">
+</span></span></span></code></pre></div><blockquote>
+<p>The <code>--no-cache</code> is used to minimize the size of the image by preventing package cache retention.</p>
+</blockquote>
+<p>Then simply build the image using the following command:</p>
+<h3 id="building-the-image">Building the Image</h3>
+<p>Given the <code>Dockerfile</code>, the image can then be built using the following command:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>podman build . -t gohugo
+</span></span></code></pre></div><p>Simply verify the image&rsquo;s present and display the relevant info regarding it:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>podman images
+</span></span><span style="display:flex;"><span><span style="color:#75715e"># output:</span>
+</span></span><span style="display:flex;"><span>REPOSITORY                TAG         IMAGE ID      CREATED       SIZE
+</span></span><span style="display:flex;"><span>localhost/gohugo          latest      3d5d24b7f7f7  <span style="color:#ae81ff">4</span> hours ago   <span style="color:#ae81ff">122</span> MB
+</span></span></code></pre></div><h3 id="run-the-container">Run the Container</h3>
+<p>By default, <code>hugo</code> listens on the port <code>1313</code> when running the server. For that, the container is started by using the
+command:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>podman run -p 1313:1313 -it -d --name gohugo gohugo
+</span></span></code></pre></div><p>Afterwards, accessing the container shell can be done by:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>podman exec -it gohugo sh
+</span></span></code></pre></div><p>All site configuration, theme setup, content editing and other hugo-related tasks can be performed inside of the
+container.</p>
+<h2 id="recommended-themes">Recommended Themes</h2>
+<p>The following themes have been tested and are currently considered in the finalists list:</p>
+<ul>
+<li><a href="https://github.com/chipzoller/hugo-clarity">Hugo Clarity</a>: Based on VMWare, fairly nice and simple interface, solid
+choice.</li>
+<li><a href="https://github.com/wayjam/hugo-theme-mixedpaper">Hugo Mixedpaper</a>: Nice and simple interface but has low adoption on
+github (18 stars)</li>
+<li><a href="https://github.com/hugo-next/hugo-theme-next/tree/main">Hugo Next</a>: A bit too fancy with the animations, dark theme
+and requires some time to properly configure/customize the theme</li>
+<li><a href="https://github.com/CaiJimmy/hugo-theme-stack">Hugo Stack</a>: Very nice, clean and modern interface. A bit complicated
+if customization is needed. Recommended approach is to take
+the <a href="https://github.com/CaiJimmy/hugo-theme-stack-starter">starter proejct</a> as a template and then go from there.</li>
+<li><a href="https://github.com/imfing/hextra">Hextra</a>: Very snappy and clean interface. Downside is that <code>go</code> must be installed
+for this to work, aside from that it looks very promising. Similar to the <strong>hugo-stack</strong>, take
+the <a href="https://github.com/imfing/hextra-starter-template?tab=readme-ov-file">starter project</a> as a template and then go
+from there.</li>
+</ul>
+<h3 id="testing-themes">Testing Themes</h3>
+<p>Themes can be tested by mounting local directories into the running container:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>podman run -p 1313:1313 -v ./templates:/hugo-templates -it -d --name gohugo gohugo
+</span></span><span style="display:flex;"><span>podman exec -it gohugo sh
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#inside of the container</span>
+</span></span><span style="display:flex;"><span>cd hugo-templates/
+</span></span></code></pre></div><p>The <code>hugo-templates</code> directory will contain five different <code>hugo</code> sites, each site representingthe corresponding theme:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>ls
+</span></span><span style="display:flex;"><span>hugo-ananke               hugo-mixedpaper           hugo-theme-stack-starter
+</span></span><span style="display:flex;"><span>hugo-clarity              hugo-theme-next           image.png
+</span></span></code></pre></div><p>Finally, to test a theme, simply perform the following commands:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>cd hugo-mixed-paper
+</span></span><span style="display:flex;"><span>hugo server --bind<span style="color:#f92672">=</span>0.0.0.0
+</span></span></code></pre></div><p>The above will then serve the site with the <code>mixed-paper</code> theme being set, accessible from the browser at
+<code>localhost:1313</code>.</p>
+<h2 id="mermaid-support">Mermaid Support</h2>
+<p>All of the steps covered here are thanks
+to <a href="https://blog.guillaumea.fr/post/adding-mermaid-diagrams-to-hugo-sites/">Guillaumea&rsquo;s post</a>.</p>
+<p>Four steps are required to enable Mermaid:</p>
+<ul>
+<li>Create a <code>mermaid.html</code> partial file in the <code>themes/&lt;theme-name&gt;/layouts/partials</code> directory.</li>
+<li>Include the partial in the base template, located at <code>themes/&lt;theme-name&gt;/_default/baseof.html</code></li>
+<li>Set the parameter <code>mermaid = true</code> in the <code>Frontmatter</code> of the post.</li>
+</ul>
+<h3 id="creating-the-partial-file">Creating the Partial File</h3>
+<p>Simply create the <code>mermaid.html</code> file at the <code>themes/&lt;theme-name&gt;/layouts/partials</code> directory and add the following
+code:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> .
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">Params</span>.<span style="color:#a6e22e">mermaid</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;</span><span style="color:#a6e22e">script</span> <span style="color:#a6e22e">src</span><span style="color:#f92672">=</span><span style="color:#e6db74">&#34;https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js&#34;</span><span style="color:#f92672">&gt;&lt;</span><span style="color:#960050;background-color:#1e0010">/script&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;</span><span style="color:#a6e22e">script</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex;"><span>    document.<span style="color:#a6e22e">addEventListener</span>(<span style="color:#e6db74">&#39;DOMContentLoaded&#39;</span>, <span style="color:#66d9ef">function</span> () {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// Look for mermaid code blocks
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>    <span style="color:#66d9ef">const</span> <span style="color:#a6e22e">mermaidBlocks</span> <span style="color:#f92672">=</span> document.<span style="color:#a6e22e">querySelectorAll</span>(<span style="color:#e6db74">&#39;pre code.language-mermaid&#39;</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (<span style="color:#a6e22e">mermaidBlocks</span>.<span style="color:#a6e22e">length</span> <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>) {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">mermaid</span>.<span style="color:#a6e22e">initialize</span>({
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">startOnLoad</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">false</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">theme</span><span style="color:#f92672">:</span> <span style="color:#e6db74">&#39;default&#39;</span>,
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">flowchart</span><span style="color:#f92672">:</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">useMaxWidth</span><span style="color:#f92672">:</span> <span style="color:#66d9ef">true</span>
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>});
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">mermaidBlocks</span>.<span style="color:#a6e22e">forEach</span>((<span style="color:#a6e22e">block</span>, <span style="color:#a6e22e">index</span>) =&gt; {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#a6e22e">graphDefinition</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">block</span>.<span style="color:#a6e22e">textContent</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">const</span> <span style="color:#a6e22e">div</span> <span style="color:#f92672">=</span> document.<span style="color:#a6e22e">createElement</span>(<span style="color:#e6db74">&#39;div&#39;</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">div</span>.<span style="color:#a6e22e">className</span> <span style="color:#f92672">=</span> <span style="color:#e6db74">&#39;mermaid&#39;</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">div</span>.<span style="color:#a6e22e">innerHTML</span> <span style="color:#f92672">=</span> <span style="color:#a6e22e">graphDefinition</span>;
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">block</span>.<span style="color:#a6e22e">parentNode</span>.<span style="color:#a6e22e">parentNode</span>.<span style="color:#a6e22e">replaceChild</span>(<span style="color:#a6e22e">div</span>, <span style="color:#a6e22e">block</span>.<span style="color:#a6e22e">parentNode</span>);
+</span></span><span style="display:flex;"><span>});
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">mermaid</span>.<span style="color:#a6e22e">init</span>();
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>});
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;</span><span style="color:#960050;background-color:#1e0010">/script&gt;</span>
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    {
+</span></span><span style="display:flex;"><span>        <span style="color:#a6e22e">end</span>
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p>The first line is an if condition that checks if the parameter <code>mermaid</code> is set. If the expression evaluates to true,
+then it renders the actual mermaid block, in which the mermaid block performs the following:</p>
+<ul>
+<li>It references the <code>javascript</code> script for rendering a mermaid block</li>
+<li>Initializes mermaid with the following parameters:
+<ul>
+<li><code>startOnLoad: false</code></li>
+<li><code>useMaxWidth: true</code></li>
+</ul>
+</li>
+<li>It loops over each mermaid block found in the post and, for each mermaid block, it:
+<ul>
+<li>Performs the rendering</li>
+<li>Creates a <code>div</code> element and sets the proper <code>class</code> for the <code>div</code> so that it gets rendered properly (style, theme
+etc.)</li>
+<li>Replaces the <code>mermaid</code> code block with the actual rendered diagram.</li>
+</ul>
+</li>
+</ul>
+<h3 id="include-the-partial-in-the-base-template">Include the Partial in the Base Template</h3>
+<p>Once the mermaid partial file has been created, it simply needs to be referenced in the base template. The base template
+can be found in <code>themes/&lt;theme-name&gt;/layouts/_default/baseof.html</code>. The mermaid partial is added as such:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-javascript" data-lang="javascript"><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;</span><span style="color:#a6e22e">body</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex;"><span>...
+</span></span><span style="display:flex;"><span>{{<span style="color:#a6e22e">partial</span> <span style="color:#e6db74">&#34;mermaid.html&#34;</span>.}}
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;</span><span style="color:#960050;background-color:#1e0010">/body&gt;</span>
+</span></span></code></pre></div><h3 id="set-the-mermaid-parameter-in-post">Set the Mermaid parameter in Post</h3>
+<p>The setup is done and now all that&rsquo;s needed is to simply set the mermaid parameter in the post. To do that, the
+parameter is added to the <code>Front Matter</code> (metadata) of the post as such:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-toml" data-lang="toml"><span style="display:flex;"><span><span style="color:#a6e22e">mermaid</span> = <span style="color:#66d9ef">true</span>
+</span></span></code></pre></div><p>The partial script would check this exact parameter, if it&rsquo;s set to true, then the Mermaid code blocks would be
+rendered. However, if it&rsquo;s set to false, even if there are Mermaid blocks in the post, they will not get rendered
+because the partial code-snippet (which performs the actual initialization and rendering of Mermaid) will not be
+executed.</p>
+<p>Below are sample Mermaid blocks to demonstrate how they get rendered:</p>
+<pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">graph TD
+;
+    A --&gt; B;
+    A --&gt; C;
+    B --&gt; D;
+    C --&gt; D;
+</code></pre><pre tabindex="0"><code class="language-mermaid" data-lang="mermaid">gantt
+    dateFormat YYYY-MM-DD
+    title Adding GANTT diagram to mermaid
+    excludes weekdays 2014-01-10
+
+    section A section
+        Completed task: done, des1, 2014-01-06, 2014-01-08
+        Active task: active, des2, 2014-01-09, 3d
+        Future task: des3, after des2, 5d
+        Future task2: des4, after des3, 5d
+</code></pre><h2 id="image-integration">Image Integration</h2>
+<p>Integrating images in Hugo can be a bit tricky, as it requires a deeper understanding of the public folder structure
+generated during site deployment. Before the build step, the posts are organized as follows:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>hugo-mixedpaper/content/posts/
+</span></span><span style="display:flex;"><span>├── <span style="color:#ae81ff">2025</span>
+</span></span><span style="display:flex;"><span>│   ├── blog-template.md
+</span></span><span style="display:flex;"><span>│   └── hugo-overview.md
+</span></span><span style="display:flex;"><span>└── <span style="color:#ae81ff">2026</span>
+</span></span><span style="display:flex;"><span>    └── localstack-deployment.md
+</span></span></code></pre></div><p>Hugo will then generate the following structure:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>hugo-mixedpaper/public/posts/2025/
+</span></span><span style="display:flex;"><span>├── blog-template
+</span></span><span style="display:flex;"><span>│ └── index.html
+</span></span><span style="display:flex;"><span>└── hugo-overview
+</span></span><span style="display:flex;"><span>    └── index.html
+</span></span></code></pre></div><p>Notice that for each post, Hugo creates a new directory with the same name as the original *<strong>.md</strong> file, and places a
+single <strong>index.html</strong> file inside it. This is known as a Page Bundle. A Page Bundle is simply a directory that groups
+all related assets and resources for a post. In this case, each bundle contains only one file.</p>
+<p>When adding an image, the structure has to be adjusted as such:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>hugo-mixedpaper/content/posts/2025
+</span></span><span style="display:flex;"><span>├── blog-template.md
+</span></span><span style="display:flex;"><span>└── hugo-overview
+</span></span><span style="display:flex;"><span>    ├── aws-example.png
+</span></span><span style="display:flex;"><span>    └── index.md
+</span></span></code></pre></div><p>A new directory is created and the Markdown file is renamed to <strong>index.md</strong>, with the image residing at the same level.
+This ensures that all generated resources remain at the same directory level.</p>
+<p>After building the site, the <strong>public</strong> folder will contain:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>hugo-mixedpaper/public/posts/2025/
+</span></span><span style="display:flex;"><span>├── blog-template
+</span></span><span style="display:flex;"><span>│   └── index.html
+</span></span><span style="display:flex;"><span>└── hugo-overview
+</span></span><span style="display:flex;"><span>    ├── aws-example.png
+</span></span><span style="display:flex;"><span>    └── index.html
+</span></span></code></pre></div><p>Now the image resides in the same directory as the generated index.html, and it will render correctly. The image can be
+referenced simply as:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>!<span style="color:#f92672">[</span>drawio diagram<span style="color:#f92672">](</span>aws-example.png <span style="color:#e6db74">&#34;drawIO!&#34;</span><span style="color:#f92672">)</span>
+</span></span></code></pre></div><p><img src="aws-example.png" alt="drawio diagram" title="drawIO!"></p>
+<h2 id="references">References</h2>
+<ol>
+<li><a href="https://gohugo.io/installation/linux/">Hugo Installation</a></li>
+<li><a href="https://www.cyberciti.biz/faq/install-git-command-on-alpine-linux/">How to Install Git on Alpine Linux</a></li>
+<li><a href="https://gohugo.io/getting-started/quick-start/">Hugo Quickstart Guide</a></li>
+<li><a href="https://gohugo.io/content-management/front-matter/">Hugo&rsquo;s Supported Metadata Fields</a></li>
+<li><a href="https://blog.guillaumea.fr/post/adding-mermaid-diagrams-to-hugo-sites/">Adding Mermaid to Hugo Sites</a></li>
+</ol>
+
+    </div>
+    <div class="info post_meta">
+      <time datetime=2025-12-25T22:26:24Z class="date">Thursday, December 25, 2025</time>
+      
+      
+    </div>
+    <div class="clearfix"></div>
+  </article>
+  
+    <div class="other_posts">
+      
+      
+      <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/posts/2025/blog-template/" class="next">Blog Template</a>
+      
+    </div>
+    <aside id="comments">
+</aside>
+
+  
+</section>
+
+        <a id="back_to_top" title="Go To Top" href="#">
+  <span>
+    <svg viewBox="0 0 24 24">
+      <path fill="none" d="M0 0h24v24H0z"></path>
+      <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"></path>
+    </svg>
+  </span>
+</a>
+
+        <footer id="footer">
+  <p>
+    <span>&copy; 2025 <a href="https://testwebsite.s3-website.localhost.localstack.cloud:4566/" title="Real OPs">Real OPs</a> </span>
+    <span>Built with <a rel="nofollow" target="_blank" href="https://gohugo.io">Hugo</a></span>
+    <span>Theme by <a rel="nofollow" target="_blank" href="https://github.com/wayjam/hugo-theme-mixedpaper">WayJam</a></span>
+  </p>
+
+  <script src="https://testwebsite.s3-website.localhost.localstack.cloud:4566/js/main.min.8d5e5c2aeeb637f3dddaa2680f8169c057c6dca5717ee4188a442ad000362f09.js" integrity="sha256-jV5cKu62N/Pd2qJoD4FpwFfG3KVxfuQYikQq0AA2Lwk=" crossorigin="anonymous" async></script>
+</footer>
+
+        
+<script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    
+    const mermaidBlocks = document.querySelectorAll('pre code.language-mermaid');
+    if (mermaidBlocks.length > 0) {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'default',
+        flowchart: {
+          useMaxWidth: true
+        }
+      });
+
+      mermaidBlocks.forEach((block, index) => {
+        const graphDefinition = block.textContent;
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.innerHTML = graphDefinition;
+        block.parentNode.parentNode.replaceChild(div, block.parentNode);
+      });
+
+      mermaid.init();
+    }
+  });
+</script>
+
+    </body>
+</html>
